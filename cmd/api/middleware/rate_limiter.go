@@ -3,6 +3,7 @@ package middleware
 import (
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -83,29 +84,16 @@ func (r1 *IPRateLimiter) Middleware(next http.Handler) http.Handler {
 }
 
 func clientIP(r *http.Request) string {
-	if cfIP := r.Header.Get("Cf-Connecting-Ip"); cfIP != "" {
-		return cfIP
+	// Cloudflare supplies original visitor IP
+	if cfIP := net.ParseIP(strings.TrimSpace(r.Header.Get("CF-Connecting-IP"))); cfIP != nil {
+		return cfIP.String()
 	}
 
-	if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
-		if i := indexComma(fwd); i != -1 {
-			return fwd[:i]
-		}
-		return fwd
-	}
-
+	// Fallback to actual connection address
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
+	if err == nil {
+		return host
 	}
-	return host
-}
 
-func indexComma(s string) int {
-	for i, c := range s {
-		if c == ',' {
-			return i
-		}
-	}
-	return -1
+	return r.RemoteAddr
 }
