@@ -47,6 +47,14 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped
+    networks:
+      - default
+      - homepage_default
 
 volumes:
   db_data:
+
+networks:
+  default: {}
+  homepage_default:
+    external: true
