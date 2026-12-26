@@ -62,18 +62,10 @@ func (s *server) handleGetShowFromDate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	type response struct {
-		Count   int   `json:"count"`
-		Results []any `json:"results"`
-	}
-
 	// If no shows for this date: don't 404, just return empty array
 	// Let the consumer deal with how it's shown to the user
 	if len(showRows) == 0 {
-		respondWithJSON(w, http.StatusOK, response{
-			Count:   0,
-			Results: []any{},
-		})
+		respondWithJSON(w, http.StatusOK, []any{})
 		return
 	}
 
@@ -99,10 +91,7 @@ func (s *server) handleGetShowFromDate(w http.ResponseWriter, r *http.Request) {
 		results = append(results, resp)
 	}
 
-	respondWithJSON(w, http.StatusOK, response{
-		Count:   len(results),
-		Results: results,
-	})
+	respondWithJSON(w, http.StatusOK, results)
 }
 
 func (s *server) handleGetShowFromID(w http.ResponseWriter, r *http.Request) {
