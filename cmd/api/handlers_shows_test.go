@@ -231,7 +231,6 @@ func TestHandleSearchShows_Errors(t *testing.T) {
 		wantStatus int
 		fake       *fakeQuerier
 	}{
-		{name: "no shows found / too specific search", url: "/shows?year=1980&month=4&weekday=tue&city=chicago&song=dark+star", wantStatus: http.StatusNotFound, fake: &fakeQuerier{}},
 		{name: "year out of range", url: "/shows?year=2000", wantStatus: http.StatusBadRequest, fake: &fakeQuerier{}},
 		{name: "invalid month parameter", url: "/shows?month=april", wantStatus: http.StatusBadRequest, fake: &fakeQuerier{}},
 		{name: "invalid date: feb 31", url: "/shows?year=1980&month=2&day=31", wantStatus: http.StatusBadRequest, fake: &fakeQuerier{}},

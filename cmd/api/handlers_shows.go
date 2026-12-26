@@ -250,8 +250,6 @@ func (s *server) handleGetShowsBetweenDates(w http.ResponseWriter, r *http.Reque
 	respondWithJSON(w, http.StatusOK, showResults)
 }
 
-// TODO: empty response should not 404. Just return an empty array and let
-// the consumer deal with how it is shown to the user
 func (s *server) handleGetShowsFromTodaysDate(w http.ResponseWriter, r *http.Request) {
 	limit, offset, err := parsePagination(r)
 	if err != nil {
@@ -268,17 +266,22 @@ func (s *server) handleGetShowsFromTodaysDate(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	if len(showRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(showRows) == 0 && offset == 0 {
-		respondWithError(w, http.StatusNotFound, errShowsNotFound, nil)
+	if len(showRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
+
+		respondWithJSON(w, http.StatusOK, internal.Paginated[internal.ShowMeta]{
+			Count:    0,
+			Next:     nil,
+			Previous: nil,
+			Results:  []internal.ShowMeta{},
+		})
 		return
 	}
 
 	next, prev := buildLinks(r, int(showRows[0].Count), offset, limit)
-
 	results := internal.Paginated[internal.ShowMeta]{
 		Count:    showRows[0].Count,
 		Next:     next,
@@ -406,8 +409,6 @@ func (s *server) handleGetAllShows(w http.ResponseWriter, r *http.Request) {
 	respondWithJSON(w, http.StatusOK, results)
 }
 
-// TODO: empty response should not 404. Just return an empty array and let
-// the consumer deal with how it is shown to the user
 func (s *server) handleSearchShows(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
@@ -486,12 +487,18 @@ func (s *server) handleSearchShows(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if len(showRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(showRows) == 0 && offset == 0 {
-		respondWithError(w, http.StatusNotFound, errShowsSearchNotFound, err)
+	if len(showRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
+
+		respondWithJSON(w, http.StatusOK, internal.Paginated[internal.ShowMeta]{
+			Count:    0,
+			Next:     nil,
+			Previous: nil,
+			Results:  []internal.ShowMeta{},
+		})
 		return
 	}
 
