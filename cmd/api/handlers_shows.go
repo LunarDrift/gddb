@@ -45,8 +45,6 @@ func (s *server) handleShowsFromQueryParam(w http.ResponseWriter, r *http.Reques
 	}
 }
 
-// TODO: empty response should not 404. Just return an empty array and let
-// the consumer deal with how it is shown to the user
 func (s *server) handleGetShowFromDate(w http.ResponseWriter, r *http.Request) {
 	dateInput := r.PathValue("date")
 	if dateInput == "" {
@@ -64,8 +62,18 @@ func (s *server) handleGetShowFromDate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	type response struct {
+		Count   int   `json:"count"`
+		Results []any `json:"results"`
+	}
+
+	// If no shows for this date: don't 404, just return empty array
+	// Let the consumer deal with how it's shown to the user
 	if len(showRows) == 0 {
-		respondWithError(w, http.StatusNotFound, errShowsNotFound, nil)
+		respondWithJSON(w, http.StatusOK, response{
+			Count:   0,
+			Results: []any{},
+		})
 		return
 	}
 
@@ -89,11 +97,6 @@ func (s *server) handleGetShowFromDate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		results = append(results, resp)
-	}
-
-	type response struct {
-		Count   int   `json:"count"`
-		Results []any `json:"results"`
 	}
 
 	respondWithJSON(w, http.StatusOK, response{
@@ -176,8 +179,6 @@ func (s *server) handleGetRandomShow(w http.ResponseWriter, r *http.Request) {
 	respondWithJSON(w, http.StatusOK, resp)
 }
 
-// TODO: empty response should not 404. Just return an empty array and let
-// the consumer deal with how it is shown to the user
 func (s *server) handleGetShowsBetweenDates(w http.ResponseWriter, r *http.Request) {
 	startDateStr := r.URL.Query().Get("start_date")
 	endDateStr := r.URL.Query().Get("end_date")
@@ -219,12 +220,20 @@ func (s *server) handleGetShowsBetweenDates(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	if len(showRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(showRows) == 0 && offset == 0 {
-		respondWithError(w, http.StatusNotFound, errShowsNotFound, nil)
+	if len(showRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
+
+		// Don't respond with 404 if there weren't any shows found. Return
+		// an empty array and let the caller deal with how it's shown to the user
+		respondWithJSON(w, http.StatusOK, internal.Paginated[internal.ShowMeta]{
+			Count:    0,
+			Next:     nil,
+			Previous: nil,
+			Results:  []internal.ShowMeta{},
+		})
 		return
 	}
 
