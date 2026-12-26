@@ -37,9 +37,6 @@ func (s *server) handleShowsFromQueryParam(w http.ResponseWriter, r *http.Reques
 		query.Has("has_notes"):
 		s.handleSearchShows(w, r)
 
-	case query.Has("date"):
-		s.handleGetShowFromDate(w, r)
-
 	case query.Has("start_date") || query.Has("end_date"):
 		s.handleGetShowsBetweenDates(w, r)
 
@@ -48,13 +45,15 @@ func (s *server) handleShowsFromQueryParam(w http.ResponseWriter, r *http.Reques
 	}
 }
 
+// TODO: empty response should not 404. Just return an empty array and let
+// the consumer deal with how it is shown to the user
 func (s *server) handleGetShowFromDate(w http.ResponseWriter, r *http.Request) {
-	dateQuery := r.URL.Query().Get("date")
-	if dateQuery == "" {
+	dateInput := r.PathValue("date")
+	if dateInput == "" {
 		respondWithError(w, http.StatusBadRequest, errBadRequest, nil)
 		return
 	}
-	date, err := time.Parse(time.DateOnly, dateQuery)
+	date, err := time.Parse(time.DateOnly, dateInput)
 	if err != nil {
 		respondWithError(w, http.StatusBadRequest, "Invalid date format. Want YYYY-MM-DD", err)
 		return
@@ -169,6 +168,8 @@ func (s *server) handleGetRandomShow(w http.ResponseWriter, r *http.Request) {
 	respondWithJSON(w, http.StatusOK, resp)
 }
 
+// TODO: empty response should not 404. Just return an empty array and let
+// the consumer deal with how it is shown to the user
 func (s *server) handleGetShowsBetweenDates(w http.ResponseWriter, r *http.Request) {
 	startDateStr := r.URL.Query().Get("start_date")
 	endDateStr := r.URL.Query().Get("end_date")
@@ -232,6 +233,8 @@ func (s *server) handleGetShowsBetweenDates(w http.ResponseWriter, r *http.Reque
 	respondWithJSON(w, http.StatusOK, showResults)
 }
 
+// TODO: empty response should not 404. Just return an empty array and let
+// the consumer deal with how it is shown to the user
 func (s *server) handleGetShowsFromTodaysDate(w http.ResponseWriter, r *http.Request) {
 	limit, offset, err := parsePagination(r)
 	if err != nil {
@@ -386,6 +389,8 @@ func (s *server) handleGetAllShows(w http.ResponseWriter, r *http.Request) {
 	respondWithJSON(w, http.StatusOK, results)
 }
 
+// TODO: empty response should not 404. Just return an empty array and let
+// the consumer deal with how it is shown to the user
 func (s *server) handleSearchShows(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
