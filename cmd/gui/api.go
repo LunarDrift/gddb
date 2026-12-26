@@ -120,7 +120,7 @@ func getShowsWithSongDebuts() (*showPage, error) {
 
 // getShowsByDate returns every show on a YYY-MM-DD date (some dates have 2 shows)
 func getShowsByDate(date string) ([]internal.ShowResponse, error) {
-	shows, err := getJSON[[]internal.ShowResponse]("/shows?date=" + url.QueryEscape(date))
+	shows, err := getJSON[[]internal.ShowResponse]("/shows/date/" + url.PathEscape(date))
 	if errors.Is(err, errNotFound) || (err == nil && len(shows) == 0) {
 		return nil, fmt.Errorf("no show found on %s", date)
 	}
