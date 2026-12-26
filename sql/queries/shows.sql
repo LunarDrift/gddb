@@ -230,8 +230,8 @@ WITH matched AS (
     sh.state AS location,
     sh.notes
   FROM shows sh
-  JOIN "sets" st ON st.show_id = sh.show_id
-  JOIN set_entries se ON se.set_id = st.id
+  LEFT JOIN "sets" st ON st.show_id = sh.show_id
+  LEFT JOIN set_entries se ON se.set_id = st.id
   WHERE (sqlc.narg('year')::int IS NULL OR EXTRACT(YEAR FROM sh.show_date) = sqlc.narg('year'))
     AND (sqlc.narg('month')::int IS NULL OR EXTRACT(MONTH FROM sh.show_date) = sqlc.narg('month'))
     AND (sqlc.narg('day')::int IS NULL OR EXTRACT(DAY FROM sh.show_date) = sqlc.narg('day'))

@@ -785,8 +785,8 @@ WITH matched AS (
     sh.state AS location,
     sh.notes
   FROM shows sh
-  JOIN "sets" st ON st.show_id = sh.show_id
-  JOIN set_entries se ON se.set_id = st.id
+  LEFT JOIN "sets" st ON st.show_id = sh.show_id
+  LEFT JOIN set_entries se ON se.set_id = st.id
   WHERE ($3::int IS NULL OR EXTRACT(YEAR FROM sh.show_date) = $3)
     AND ($4::int IS NULL OR EXTRACT(MONTH FROM sh.show_date) = $4)
     AND ($5::int IS NULL OR EXTRACT(DAY FROM sh.show_date) = $5)
