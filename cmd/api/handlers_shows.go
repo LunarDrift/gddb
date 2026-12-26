@@ -91,7 +91,15 @@ func (s *server) handleGetShowFromDate(w http.ResponseWriter, r *http.Request) {
 		results = append(results, resp)
 	}
 
-	respondWithJSON(w, http.StatusOK, results)
+	type response struct {
+		Count   int   `json:"count"`
+		Results []any `json:"results"`
+	}
+
+	respondWithJSON(w, http.StatusOK, response{
+		Count:   len(results),
+		Results: results,
+	})
 }
 
 func (s *server) handleGetShowFromID(w http.ResponseWriter, r *http.Request) {

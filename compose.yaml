@@ -49,12 +49,12 @@ services:
     restart: unless-stopped
     networks:
       - default
-      - homepage_default
+      # - homepage_default
 
 volumes:
   db_data:
 
 networks:
   default: {}
-  homepage_default:
-    external: true
+  # homepage_default:
+  #   external: true
