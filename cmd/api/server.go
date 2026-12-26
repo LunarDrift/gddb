@@ -10,11 +10,10 @@ import (
 )
 
 var (
-	errInternal            = "Something went wrong... Try again later"
-	errShowsNotFound       = "No shows found"
-	errShowsSearchNotFound = "No shows found. Try adjusting your filters"
-	errBadRequest          = "Invalid or missing parameter"
-	errOffsetOutOfRange    = "Offset out of range"
+	errInternal         = "Something went wrong... Try again later"
+	errShowsNotFound    = "No shows found"
+	errBadRequest       = "Invalid or missing parameter"
+	errOffsetOutOfRange = "Offset out of range"
 )
 
 type server struct {
