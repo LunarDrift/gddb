@@ -34,6 +34,17 @@ Many thanks to them for this wonderful data!
 
 API server now live at <https://api.deadabase.net>
 
+## GUI Client
+
+After spinning up the database + API server in Docker, `go run ./cmd/gui` will
+launch the GUI client with various show search methods, a table of all song stats,
+and a table of all venue stats. The initial launch may take a few moments for
+Fyne to build/compile. Pre-built executables for Windows/Linux are also [available](https://github.com/LunarDrift/gddb/releases).
+
+![Example Screenshot](./examples/gddb1.png)
+![Example Screenshot](./examples/gddb2.png)
+![Example Screenshot](./examples/gddb3.png)
+
 ## Local Setup
 
 1. Clone the repo
@@ -75,17 +86,6 @@ require a rebuild/reimport.
 
 Any changes to the Go API source code or Dockerfile will require a rebuild `docker compose up --build`.
 
-## GUI Client
-
-After spinning up the database + API server in Docker, `go run ./cmd/gui` will
-launch the GUI client with various show search methods, a table of all song stats,
-and a table of all venue stats. The initial launch may take a few moments for
-Fyne to build/compile. Pre-built executables for Windows/Linux are also [available](https://github.com/LunarDrift/gddb/releases).
-
-![Example Screenshot](./examples/gddb1.png)
-![Example Screenshot](./examples/gddb2.png)
-![Example Screenshot](./examples/gddb3.png)
-
 ## API Endpoints (GET only)
 
 Many query parameters can be combined to filter shows in a single search.
@@ -113,7 +113,7 @@ take a look at the [wiki](https://github.com/LunarDrift/gddb/wiki).
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `/shows`                            | Paginated list of all shows played                                                                                    |
 | `/shows/{showID}`                   | Search for a specific show by its ID                                                                                  |
-| `/shows?date=`                      | Search for a show by date (YYYY-MM-DD)                                                                                |
+| `/shows/date/{date}`                | Search for a show by date (YYYY-MM-DD)                                                                                |
 | `/shows?start_date=&end_date=`      | List of shows between two dates (YYYY-MM-DD)                                                                          |
 | `/shows?song=`                      | Search for shows where a specific song was played. Returns a list of shows                                            |
 | `/shows?set_name=`                  | Search for shows by set name<br>(`set_1`, `set_2`, `set_3`, `encore`, `acoustic`, `electric`)                         |
