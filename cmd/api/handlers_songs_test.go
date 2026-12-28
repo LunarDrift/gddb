@@ -112,7 +112,6 @@ func TestHandleGetSongsPlayedAtVenue_Errors(t *testing.T) {
 		fake       *fakeQuerier
 	}{
 		{"missing venue param", "/songs?venue=", http.StatusBadRequest, &fakeQuerier{}},
-		{"invalid venue param", "/songs?venue=hello_world", http.StatusNotFound, &fakeQuerier{}},
 		{"server error", "/songs?venue=deer_creek", http.StatusInternalServerError, &fakeQuerier{songsPlayedAtVenueErr: errors.New("db exploded")}},
 	}
 

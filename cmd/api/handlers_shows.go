@@ -299,12 +299,13 @@ func (s *server) handleGetAcousticShows(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if len(showRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(showRows) == 0 && offset == 0 {
+	if len(showRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
 		respondWithError(w, http.StatusInternalServerError, errInternal, nil)
+		return
 	}
 
 	next, prev := buildLinks(r, int(showRows[0].Count), offset, limit)
@@ -336,11 +337,12 @@ func (s *server) handleGetShowsWithSongDebuts(w http.ResponseWriter, r *http.Req
 		respondWithError(w, http.StatusInternalServerError, errInternal, err)
 		return
 	}
-	if len(showRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(showRows) == 0 && offset == 0 {
+
+	if len(showRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
 		respondWithError(w, http.StatusInternalServerError, errInternal, nil)
 		return
 	}
@@ -375,11 +377,11 @@ func (s *server) handleGetAllShows(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if len(showRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(showRows) == 0 && offset == 0 {
+	if len(showRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
 		respondWithError(w, http.StatusInternalServerError, errInternal, nil)
 		return
 	}

@@ -51,11 +51,11 @@ func (s *server) handleGetMostPlayedSongs(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	if len(songRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(songRows) == 0 && offset == 0 {
+	if len(songRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
 		respondWithError(w, http.StatusInternalServerError, errInternal, nil)
 		return
 	}
@@ -106,11 +106,11 @@ func (s *server) handleGetSongsPlayedLessThanNTimes(w http.ResponseWriter, r *ht
 		return
 	}
 
-	if len(songRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(songRows) == 0 && offset == 0 {
+	if len(songRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
 		respondWithError(w, http.StatusInternalServerError, errInternal, nil)
 		return
 	}
@@ -157,11 +157,11 @@ func (s *server) handleGetMostPlayedSongsBySetName(w http.ResponseWriter, r *htt
 		return
 	}
 
-	if len(songRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(songRows) == 0 && offset == 0 {
+	if len(songRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
 		respondWithError(w, http.StatusInternalServerError, errInternal, nil)
 		return
 	}
@@ -195,11 +195,11 @@ func (s *server) handleGetUniqueSongsPerCity(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if len(songRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(songRows) == 0 && offset == 0 {
+	if len(songRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
 		respondWithError(w, http.StatusInternalServerError, errInternal, nil)
 		return
 	}
@@ -246,12 +246,19 @@ func (s *server) handleGetSongsPlayedAtVenue(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if len(songRows) == 0 && offset > 0 {
-		respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
-		return
-	}
-	if len(songRows) == 0 && offset == 0 {
-		respondWithError(w, http.StatusNotFound, "Venue not found", nil)
+	if len(songRows) == 0 {
+		if offset > 0 {
+			respondWithError(w, http.StatusBadRequest, errOffsetOutOfRange, nil)
+			return
+		}
+		// Don't 404 from no results. Return empty array and let caller handle how it
+		// gets displayed to client
+		respondWithJSON(w, http.StatusOK, internal.Paginated[internal.SongsFromVenue]{
+			Count:    0,
+			Next:     nil,
+			Previous: nil,
+			Results:  []internal.SongsFromVenue{},
+		})
 		return
 	}
 
